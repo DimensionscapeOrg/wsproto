@@ -30,7 +30,7 @@ class Handshake {
 		`protocols` (none for null or empty) and `extensions` (none for null),
 		with `key` for the server to answer.
 	**/
-	public static function clientRequest(path:String, host:String, port:Int, key:String, origin:String, ?protocols:Array<String>,
+	public static function clientRequest(path:String, host:String, port:Int, key:String, origin:Null<String>, ?protocols:Array<String>,
 			?extensions:String):Bytes {
 		var headers:Array<String> = [
 			'GET ${path} HTTP/1.1',
@@ -42,9 +42,12 @@ class Handshake {
 			'Sec-WebSocket-Version: 13',
 			'Connection: Upgrade',
 			"Sec-WebSocket-Key: " + key,
-			'Origin: ${origin}',
 			'User-Agent: Mozilla/5.0'
 		];
+
+		if (origin != null) {
+			headers.insert(headers.length - 1, 'Origin: ${origin}');
+		}
 
 		if (protocols != null && protocols.length > 0) {
 			headers.insert(5, 'Sec-WebSocket-Protocol: ' + protocols.join(', '));

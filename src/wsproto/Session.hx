@@ -193,7 +193,7 @@ class Session {
 	private var __port:Int;
 	private var __path:String;
 	private var __secure:Bool;
-	private var __origin:String;
+	private var __origin:Null<String>;
 	// A client's, as asked for; null for none, and on every server session.
 	private var __protocols:Null<Array<String>> = null;
 
@@ -309,9 +309,8 @@ class Session {
 			__protocols = protocols.copy();
 		}
 
-		if (origin == null) {
-			origin = "http://127.0.0.1/";
-		}
+		// A client that is not a browser sends no Origin unless it is given one: RFC 6455 4.1 has
+		// browsers send it, and a server that checks it refuses one it does not know
 		__origin = origin;
 	}
 
