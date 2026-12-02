@@ -42,6 +42,13 @@ class HandshakeTest extends utest.Test {
 		Assert.isTrue(lines.indexOf("Sec-WebSocket-Key: key==") > 0);
 		Assert.isTrue(lines.indexOf("Sec-WebSocket-Protocol: a, b") > 0);
 		Assert.isTrue(lines.indexOf("Sec-WebSocket-Extensions: " + PerMessageDeflate.OFFER) > 0);
+		Assert.isTrue(lines.indexOf("Origin: http://o/") > 0);
+		Assert.isTrue(StringTools.endsWith(head, "\r\n\r\n"));
+	}
+
+	public function testAClientRequestWithoutAnOriginSendsNone():Void {
+		var head:String = Handshake.clientRequest("/chat", "example.com", 443, "key==", null).toString();
+		Assert.isFalse(head.toLowerCase().indexOf("\r\norigin:") >= 0, head);
 		Assert.isTrue(StringTools.endsWith(head, "\r\n\r\n"));
 	}
 
