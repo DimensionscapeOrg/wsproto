@@ -669,10 +669,10 @@ class Session {
 		`input`: a ping answered, a pong heard, a close answered or taken as
 		the answer to this side's own.
 
-		At most 125 bytes, into one buffer the session keeps for them:
-		nothing hands a control frame's payload out (a ping's is copied into
-		its answer, a close's read in the call), so a peer sending a stream
-		of pings makes no buffer for each.
+		At most 125 bytes, into one buffer the session keeps for them: a
+		ping's is copied into its answer, a close's read in the call and a
+		pong's handed to `__onPong`, which copies what it keeps, so a peer
+		sending a stream of pings makes no buffer for each.
 	**/
 	private function __controlFrame(input:Bytes, at:Int):Void {
 		var control:Null<Bytes> = __control;
@@ -697,6 +697,7 @@ class Session {
 				__answerPing(payload, length);
 			case Opcode.PONG:
 				__hasTimeoutPotential = false;
+				__onPong(payload, length);
 			case Opcode.CLOSE:
 				var code:Int = 1000;
 				var reason:String = null;
@@ -1218,6 +1219,14 @@ class Session {
 
 	/** The session has opened. **/
 	private function __opened():Void {}
+
+	/**
+		A pong has arrived, its payload the first `length` bytes of `payload`:
+		the answer to a ping, carrying what the ping carried, or one the peer
+		sent of its own accord. `payload` is the session's buffer for control
+		frames, written over by the next: a host copies what it keeps.
+	**/
+	private function __onPong(payload:Bytes, length:Int):Void {}
 
 	/** A client's connect has opened: its deadline is done with. **/
 	private function __disarmOpenDeadline():Void {}

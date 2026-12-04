@@ -15,6 +15,7 @@ import haxe.io.Bytes;
 class TestHost extends Session {
 	public var sent:Array<Bytes> = [];
 	public var messages:Array<{opcode:Int, data:Bytes}> = [];
+	public var pongs:Array<Bytes> = [];
 	public var errors:Array<String> = [];
 	public var opened:Int = 0;
 	public var closes:Int = 0;
@@ -185,6 +186,10 @@ class TestHost extends Session {
 
 	override private function __opened():Void {
 		opened++;
+	}
+
+	override private function __onPong(payload:Bytes, length:Int):Void {
+		pongs.push(payload.sub(0, length));
 	}
 
 	override private function __admit(requestLine:String, headers:StringMap<String>, ?head:String):Bool {

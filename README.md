@@ -42,8 +42,8 @@ and polls it from its loop. Either way the protocol is the same code.
 whose standard sockets can be made non-blocking:
 
 - `Connection`: a client (`connect("wss://...")`) or a connection a server
-  accepted, with callbacks for opening, messages, errors and the close, a
-  send limit (`maxQueuedBytes`), and the heartbeat.
+  accepted, with callbacks for opening, messages, pongs, errors and the
+  close, a send limit (`maxQueuedBytes`), and the heartbeat.
 - `Server`: plain or TLS (`setCertificate`, `addSNICertificate`), with
   subprotocol preference and an opening-handshake deadline.
 - `Loop`: what a host polls, once a frame or as often as it likes. A
@@ -84,8 +84,8 @@ A host extends `Session`, and:
 - **overrides the hooks** for what only it can do: `__sendFrameOf` and
   `__writeBytes` to send, `__messageBegin`, `__roomForMessage`, `__message`
   and `__dispatchMessage` to keep and deliver a message, `__close` to end the
-  connection, `__scheduleHeartbeat` for its timer, and `__randomBytes` for a
-  client's key
+  connection, `__scheduleHeartbeat` for its timer, `__randomBytes` for a
+  client's key, and `__onPong` where it wants the pongs
 
 `Session`'s documentation says what each hook is owed. The tests' `TestHost`
 is a whole host in two hundred lines.

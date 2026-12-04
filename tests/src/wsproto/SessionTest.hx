@@ -97,6 +97,25 @@ class SessionTest extends utest.Test {
 		Assert.equals("are you there", pong.getString(2, pong.get(1)));
 	}
 
+	public function testAPongIsHandedToTheHost():Void {
+		var pair:Pair = Pair.opened();
+		// The answer to a ping, with what the ping carried
+		pair.client.ping(Bytes.ofString("are you there"));
+		pair.pump();
+		Assert.equals(1, pair.client.pongs.length);
+		Assert.equals("are you there", pair.client.pongs[0].toString());
+		Assert.equals(0, pair.server.pongs.length);
+
+		// One nobody asked for, which is not answered
+		pair.client.pong(Bytes.ofString("still here"));
+		pair.client.pong();
+		pair.pump();
+		Assert.equals(2, pair.server.pongs.length);
+		Assert.equals("still here", pair.server.pongs[0].toString());
+		Assert.equals(0, pair.server.pongs[1].length);
+		Assert.equals(1, pair.client.pongs.length);
+	}
+
 	public function testPingsFasterThanTheyAreAnsweredGetOneAnswerEach():Void {
 		var pair:Pair = Pair.opened();
 		// The first answer sits behind ten bytes the network has not taken.

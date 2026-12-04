@@ -109,6 +109,34 @@ class SocketTest extends utest.Test {
 		Assert.equals(4001, clientClose[0]);
 	}
 
+	public function testAPongIsHeard():Void {
+		var server:Server = trackServer(new Server(__loop));
+		var serverPongs:Array<Bytes> = [];
+		server.onConnection = connection -> connection.onPong = data -> serverPongs.push(data);
+		Assert.isTrue(server.listen(0, "127.0.0.1"));
+
+		var client:Connection = track(new Connection(__loop));
+		var opened:Bool = false;
+		var clientPongs:Array<Bytes> = [];
+		client.onOpen = () -> opened = true;
+		client.onPong = data -> clientPongs.push(data);
+		client.connect("ws://127.0.0.1:" + server.localPort + "/");
+		Assert.isTrue(pump(() -> opened));
+
+		// The answer to a ping carries what the ping did
+		client.ping(Bytes.ofString("are you there"));
+		Assert.isTrue(pump(() -> clientPongs.length == 1), "the ping's pong was not heard");
+		Assert.equals("are you there", clientPongs[0].toString());
+		Assert.equals(0, serverPongs.length);
+
+		// One nobody asked for is heard at the other end, which does not answer it
+		client.pong(Bytes.ofString("still here"));
+		Assert.isTrue(pump(() -> serverPongs.length == 1), "the pong was not heard");
+		Assert.equals("still here", serverPongs[0].toString());
+		pump(() -> false, 0.1);
+		Assert.equals(1, clientPongs.length);
+	}
+
 	public function testAConnectNobodyAnswersFails():Void {
 		var probe:Server = new Server(__loop);
 		Assert.isTrue(probe.listen(0, "127.0.0.1"));

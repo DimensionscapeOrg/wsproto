@@ -71,6 +71,13 @@ class Connection extends Session {
 	public var onBinary:Null<Bytes->Void> = null;
 
 	/**
+		Called for each pong, with bytes of its own: the answer to a `ping`,
+		carrying what the ping carried, or one the peer sent of its own
+		accord.
+	**/
+	public var onPong:Null<Bytes->Void> = null;
+
+	/**
 		Called once the connection has ended, with the code and reason of the
 		closing handshake: the peer's, whichever end began it. 1006 when it
 		ended without one, as a connection that dropped, failed or never
@@ -857,6 +864,17 @@ class Connection extends Session {
 
 	override private function __disarmOpenDeadline():Void {
 		__openDeadline = 0;
+	}
+
+	override private function __onPong(payload:Bytes, length:Int):Void {
+		// As with a message, none is delivered once closing
+		if (readyState != Session.OPEN) {
+			return;
+		}
+		var listener = onPong;
+		if (listener != null) {
+			listener(payload.sub(0, length));
+		}
 	}
 
 	override private function __admit(requestLine:String, headers:StringMap<String>, ?head:String):Bool {
